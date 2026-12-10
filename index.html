@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogicQuest UEDA – Aprende programación jugando</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos vectoriales -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js para efectos de sonido interactivos sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ueda: {
+                            dark: '#070B19',
+                            panel: '#0F172A',
+                            card: '#1E293B',
+                            cyan: '#00F0FF',
+                            purple: '#9D4EDD',
+                            accent: '#38BDF8',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.85)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo tecnológico con cuadrícula y nodos luminosos */
+        body {
+            background-color: #070B19;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(157, 78, 221, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 40%),
+                linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Efectos de brillo neón */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+        }
+        .glow-cyan-hover:hover {
+            box-shadow: 0 0 28px rgba(0, 240, 255, 0.45);
+        }
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #00F0FF 0%, #38BDF8 45%, #C084FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Estilos para elementos arrastrables / ordenables */
+        .sortable-item {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .sortable-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+            border-color: #00F0FF;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- ENCABEZADO SUPERIOR (Sin logotipos, exactamente "Proyecto de Grado" a la izquierda) -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Identificación Institucional exacta -->
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-lg bg-purple-950/80 border border-purple-500/40 text-purple-200 font-semibold text-sm tracking-wide">
+                    Proyecto de Grado
+                </span>
+                <span class="hidden sm:inline-block text-xs text-slate-400 font-medium">
+                    Unidad Educativa Diez de Agosto (UEDA)
+                </span>
+            </div>
+
+            <!-- Panel de Puntuación, Progreso y Controles Rápidos -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Puntos -->
+                <div class="flex items-center gap-2 bg-slate-900/90 border border-cyan-500/30 px-3 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-bolt text-cyan-400"></i>
+                    <span class="text-xs text-slate-400 hidden md:inline">Puntos:</span>
+                    <span id="hud-score" class="font-mono font-bold text-cyan-300 text-sm sm:text-base">0</span>
+                </div>
+
+                <!-- Retos completados -->
+                <div class="flex items-center gap-2 bg-slate-900/90 border border-purple-500/30 px-3 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-check-double text-purple-400"></i>
+                    <span class="text-xs text-slate-400 hidden md:inline">Retos:</span>
+                    <span id="hud-completed" class="font-mono font-bold text-purple-300 text-sm sm:text-base">0/15</span>
+                </div>
+
+                <!-- Botón Sonido -->
+                <button id="btn-sound" onclick="toggleSound()" title="Activar/Silenciar sonido" class="p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-cyan-300 transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <!-- Botón Inicio -->
+                <button onclick="showScreen('welcome')" title="Volver al Inicio" class="p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-cyan-300 transition">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de progreso global -->
+        <div class="w-full h-1.5 bg-slate-900">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+
+        <!-- =========================================================
+             1. PANTALLA PRINCIPAL (BIENVENIDA)
+             ========================================================= -->
+        <section id="screen-welcome" class="animate-pop space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Columna Izquierda: Título, Eslogan, Explicación y Botón Principal -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-semibold">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Bachillerato Técnico • Informática y Programación</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-gradient">
+                            LogicQuest UEDA
+                        </h1>
+                        <p class="text-xl sm:text-2xl font-bold text-cyan-300">
+                            Aprende programación jugando
+                        </p>
+                    </div>
+
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        ¡Bienvenido al entrenamiento interactivo de lógica computacional! Supera <strong>5 niveles progresivos</strong> diseñando algoritmos, depurando errores y tomando decisiones con estructuras condicionales <code class="text-cyan-300 bg-slate-800/90 px-1.5 py-0.5 rounded">SI</code> y <code class="text-purple-300 bg-slate-800/90 px-1.5 py-0.5 rounded">SI NO</code>.
+                    </p>
+
+                    <!-- Cómo jugar (3 pasos rápidos) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-2xl">
+                            <div class="text-cyan-400 font-bold text-sm mb-1"><i class="fa-solid fa-layer-group mr-1.5"></i>1. Elige Nivel</div>
+                            <p class="text-xs text-slate-400">Avanza paso a paso desde secuencias básicas hasta retos maestros.</p>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-2xl">
+                            <div class="text-purple-400 font-bold text-sm mb-1"><i class="fa-solid fa-puzzle-piece mr-1.5"></i>2. Resuelve Retos</div>
+                            <p class="text-xs text-slate-400">Ordena bloques, detecta fallos y evalúa condiciones lógicas.</p>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-2xl">
+                            <div class="text-emerald-400 font-bold text-sm mb-1"><i class="fa-solid fa-medal mr-1.5"></i>3. Gana Insignias</div>
+                            <p class="text-xs text-slate-400">Acumula puntos y desbloquea reconocimientos de programador.</p>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-black text-lg tracking-wide shadow-lg glow-cyan glow-cyan-hover transform hover:-translate-y-0.5 transition flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-play"></i>
+                            <span>COMENZAR A JUGAR</span>
+                        </button>
+
+                        <button onclick="openResetModal()" class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reiniciar Progreso</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Panel de Progreso e Insignias -->
+                <div class="lg:col-span-5">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6 relative overflow-hidden">
+                        <div class="absolute -top-16 -right-16 w-40 h-40 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="absolute -bottom-16 -left-16 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-white">Panel del Estudiante</h2>
+                                <p class="text-xs text-slate-400">Progreso guardado automáticamente</p>
+                            </div>
+                            <span id="rank-badge" class="px-3 py-1 rounded-xl bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-xs font-bold">
+                                Aprendiz
+                            </span>
+                        </div>
+
+                        <!-- Estadísticas -->
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="bg-slate-950/80 border border-slate-800/90 p-3 rounded-2xl">
+                                <div id="welcome-score" class="text-2xl font-black text-cyan-400 font-mono">0</div>
+                                <div class="text-xs text-slate-400 mt-1">Puntos</div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800/90 p-3 rounded-2xl">
+                                <div id="welcome-levels" class="text-2xl font-black text-purple-400 font-mono">0/5</div>
+                                <div class="text-xs text-slate-400 mt-1">Niveles</div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800/90 p-3 rounded-2xl">
+                                <div id="welcome-percent" class="text-2xl font-black text-emerald-400 font-mono">0%</div>
+                                <div class="text-xs text-slate-400 mt-1">Avance</div>
+                            </div>
+                        </div>
+
+                        <!-- Vitrina de Insignias -->
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Insignias Desbloqueables</h3>
+                            <div id="badges-grid" class="grid grid-cols-5 gap-2">
+                                <!-- Se renderiza dinámicamente con JS -->
+                            </div>
+                        </div>
+
+                        <!-- Acceso directo al mapa de niveles -->
+                        <button onclick="showScreen('levels')" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-map"></i>
+                            <span>Ver Mapa de los 5 Niveles</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2. PANTALLA DE SELECCIÓN DE NIVELES
+             ========================================================= -->
+        <section id="screen-levels" class="hidden animate-pop space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Mapa de Niveles</h2>
+                    <p class="text-slate-400 text-sm">Completa cada nivel para desbloquear el siguiente desafío lógico.</p>
+                </div>
+                <button onclick="showScreen('welcome')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-sm text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Inicio</span>
+                </button>
+            </div>
+
+            <!-- Tarjetas de los 5 niveles -->
+            <div id="levels-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Renderizado dinámico mediante JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. PANTALLA DE JUEGO ACTIVO (RETOS INTERACTIVOS)
+             ========================================================= -->
+        <section id="screen-game" class="hidden animate-pop max-w-4xl w-full mx-auto space-y-5">
+            
+            <!-- Barra superior del nivel actual -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <button onclick="showScreen('levels')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Volver al mapa de niveles">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="game-level-tag" class="text-xs font-bold uppercase tracking-wider text-cyan-400">NIVEL 1</span>
+                        <h2 id="game-level-title" class="text-lg sm:text-xl font-extrabold text-white">Ordena las instrucciones</h2>
+                    </div>
+                </div>
+
+                <!-- Indicador de progreso dentro del nivel (Reto 1 de 3) -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400 font-medium">Desafío:</span>
+                    <div id="challenge-dots" class="flex items-center gap-1.5">
+                        <!-- Puntos indicadores -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Principal del Ejercicio -->
+            <div id="challenge-card" class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
+                
+                <!-- Enunciado / Situación -->
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-purple-950/80 border border-purple-500/30 text-purple-300 text-xs font-semibold">
+                        <i id="challenge-type-icon" class="fa-solid fa-code"></i>
+                        <span id="challenge-type-label">Secuenciación Lógica</span>
+                    </div>
+                    <h3 id="challenge-question" class="text-xl sm:text-2xl font-bold text-white leading-snug">
+                        Pregunta del reto...
+                    </h3>
+                    <p id="challenge-context" class="text-sm sm:text-base text-slate-300">
+                        Contexto o ejemplo sencillo...
+                    </p>
+                </div>
+
+                <!-- Bloque de Pseudocódigo (si el ejercicio lo requiere) -->
+                <div id="challenge-code-box" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 font-mono text-sm sm:text-base text-cyan-200 overflow-x-auto">
+                    <!-- Código / Algoritmo formateado -->
+                </div>
+
+                <!-- Zona Interactiva (Dinámica: Ordenar bloques O Selección de opciones) -->
+                <div id="interactive-area" class="space-y-3">
+                    <!-- Se llena dinámicamente -->
+                </div>
+
+                <!-- Caja de Pista (Oculta hasta que el estudiante la pida) -->
+                <div id="hint-box" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 flex items-start gap-3 animate-pop">
+                    <i class="fa-solid fa-lightbulb text-amber-400 text-xl mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-amber-300 text-sm">Pista de Lógica:</h4>
+                        <p id="hint-text" class="text-amber-100/90 text-sm mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Caja de Retroalimentación Inmediata (Acierto o Error) -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 flex items-start gap-3 animate-pop">
+                    <i id="feedback-icon" class="fa-solid fa-circle-check text-2xl mt-0.5"></i>
+                    <div class="flex-grow">
+                        <h4 id="feedback-title" class="font-extrabold text-base">¡Excelente trabajo!</h4>
+                        <p id="feedback-message" class="text-sm mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Botonera de Control del Reto -->
+                <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-hint" onclick="showHint()" class="px-4 py-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>Ver Pista</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-3 ml-auto">
+                        <!-- Botón Reintentar -->
+                        <button id="btn-retry" onclick="retryChallenge()" class="hidden px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Intentar de nuevo</span>
+                        </button>
+
+                        <!-- Botón Comprobar Respuesta -->
+                        <button id="btn-check" onclick="checkAnswer()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-black text-sm sm:text-base shadow-lg glow-cyan transition flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Comprobar Respuesta</span>
+                        </button>
+
+                        <!-- Botón Siguiente Reto (Solo aparece tras acertar) -->
+                        <button id="btn-next" onclick="nextChallenge()" class="hidden px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                            <span>Siguiente Desafío</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. PANTALLA DE NIVEL COMPLETADO (INSIGNIA GANADA)
+             ========================================================= -->
+        <section id="screen-level-complete" class="hidden animate-pop max-w-xl w-full mx-auto text-center">
+            <div class="bg-slate-900/95 border border-cyan-500/40 rounded-3xl p-8 shadow-2xl glow-cyan space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border-2 border-cyan-400 flex items-center justify-center text-5xl text-cyan-300 animate-float">
+                    <i id="level-complete-icon" class="fa-solid fa-award"></i>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-bold uppercase">
+                        ¡Nivel Superado!
+                    </span>
+                    <h2 id="level-complete-title" class="text-2xl sm:text-3xl font-black text-white">
+                        Nivel 1 Completado
+                    </h2>
+                    <p id="level-complete-msg" class="text-slate-300 text-sm sm:text-base">
+                        Has desbloqueado una nueva insignia para tu perfil técnico.
+                    </p>
+                </div>
+
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Insignia Obtenida</div>
+                    <div id="level-complete-badge-name" class="text-lg font-extrabold text-purple-300 mt-1">
+                        Arquitecto de Secuencias
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="showScreen('levels')" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
+                        Mapa de Niveles
+                    </button>
+                    <button id="btn-continue-next-level" onclick="continueToNextLevel()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-black text-sm shadow-lg transition">
+                        Continuar al Siguiente Nivel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             5. PANTALLA FINAL (RESULTADOS COMPLETOS DEL JUEGO)
+             ========================================================= -->
+        <section id="screen-final" class="hidden animate-pop max-w-2xl w-full mx-auto text-center">
+            <div class="bg-slate-900/95 border border-purple-500/50 rounded-3xl p-8 sm:p-10 shadow-2xl glow-purple space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 flex items-center justify-center text-4xl text-slate-950 shadow-xl animate-float">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="px-3.5 py-1 rounded-full bg-purple-950 border border-purple-400/40 text-purple-200 text-xs font-bold uppercase tracking-wider">
+                        Misión Cumplida • UEDA
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-gradient">
+                        ¡Eres un Maestro de la Lógica!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
+                        Has completado todos los desafíos de <strong>LogicQuest UEDA</strong>, demostrando dominio en algoritmos, secuencias y estructuras condicionales.
+                    </p>
+                </div>
+
+                <!-- Resumen de resultados -->
+                <div class="grid grid-cols-3 gap-4 bg-slate-950/90 border border-slate-800 p-5 rounded-2xl">
+                    <div>
+                        <div id="final-score" class="text-2xl sm:text-3xl font-black text-cyan-400 font-mono">0</div>
+                        <div class="text-xs text-slate-400 mt-1">Puntaje Total</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">15/15</div>
+                        <div class="text-xs text-slate-400 mt-1">Retos Logrados</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-purple-400 font-mono">5/5</div>
+                        <div class="text-xs text-slate-400 mt-1">Insignias</div>
+                    </div>
+                </div>
+
+                <!-- Insignias obtenidas -->
+                <div id="final-badges-list" class="flex flex-wrap justify-center gap-2">
+                    <!-- Se llena dinámicamente -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-3">
+                    <button onclick="showScreen('welcome')" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
+                        Volver a la Pantalla Principal
+                    </button>
+                    <button onclick="openResetModal()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-slate-950 font-black text-sm shadow-lg transition">
+                        Jugar de Nuevo desde Cero
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA REINICIAR (Sin usar confirm() nativo) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl animate-pop">
+            <div class="flex items-center gap-3 text-amber-400">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 class="text-lg font-extrabold text-white">¿Reiniciar todo el progreso?</h3>
+            </div>
+            <p class="text-sm text-slate-300">
+                Se borrarán tus puntos, retos completados e insignias desbloqueadas para que puedas comenzar una nueva partida desde el Nivel 1.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">
+                    Cancelar
+                </button>
+                <button onclick="confirmResetGame()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">
+                    Sí, reiniciar juego
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="w-full border-t border-slate-800/80 bg-slate-950/80 py-4 text-center text-xs text-slate-400 px-4">
+        <p>
+            <span class="text-cyan-400 font-semibold">LogicQuest UEDA</span> – Aprende programación jugando • Bachillerato Técnico • Unidad Educativa Diez de Agosto
+        </p>
+    </footer>
+
+    <!-- =========================================================
+         LÓGICA DE LA APLICACIÓN (JAVASCRIPT INTEGRADO)
+         ========================================================= -->
+    <script>
+        /**
+         * BASE DE DATOS EDUCATIVA DE LOS 5 NIVELES Y 15 RETOS
+         * Diseñada para estudiantes de Bachillerato Técnico.
+         */
+        const GAME_LEVELS = [
+            {
+                id: 1,
+                title: "Ordena las instrucciones",
+                subtitle: "Secuenciación lógica paso a paso",
+                icon: "fa-arrow-down-1-9",
+                badgeName: "Arquitecto de Secuencias",
+                badgeIcon: "fa-list-ol",
+                color: "cyan",
+                description: "Aprende a organizar instrucciones en el orden lógico exacto para construir un algoritmo funcional.",
+                challenges: [
+                    {
+                        type: "order",
+                        typeLabel: "Secuenciación Básica",
+                        question: "Ordena los pasos para usar un programa en el laboratorio de computación:",
+                        context: "Arrastra las tarjetas o usa las flechas para ordenar el algoritmo de Inicio a Fin.",
+                        items: [
+                            { id: "a", text: "1. Presionar el botón de encendido de la computadora" },
+                            { id: "b", text: "2. Esperar a que cargue el sistema operativo" },
+                            { id: "c", text: "3. Iniciar sesión con usuario y contraseña" },
+                            { id: "d", text: "4. Abrir el editor de programación" }
+                        ],
+                        correctOrder: ["a", "b", "c", "d"],
+                        hint: "Piensa en qué debes hacer físicamente primero antes de poder escribir tu contraseña o abrir un programa.",
+                        successMsg: "¡Correcto! Una secuencia requiere que cada paso ocurra en orden cronológico para que el sistema funcione."
+                    },
+                    {
+                        type: "order",
+                        typeLabel: "Algoritmo Matemático",
+                        question: "Ordena el algoritmo para calcular el promedio de dos notas:",
+                        context: "Todo algoritmo sigue el flujo: Entrada de datos -> Proceso -> Salida.",
+                        items: [
+                            { id: "n1", text: "INICIO del algoritmo" },
+                            { id: "n2", text: "Leer Nota 1 y Nota 2" },
+                            { id: "n3", text: "Sumar ambas notas y dividir para 2" },
+                            { id: "n4", text: "Mostrar el promedio en pantalla" },
+                            { id: "n5", text: "FIN del algoritmo" }
+                        ],
+                        correctOrder: ["n1", "n2", "n3", "n4", "n5"],
+                        hint: "No puedes calcular un promedio antes de leer las notas, ni mostrar un resultado antes de calcularlo.",
+                        successMsg: "¡Excelente! Aplicaste el principio fundamental de Entrada, Proceso y Salida."
+                    },
+                    {
+                        type: "order",
+                        typeLabel: "Vida Cotidiana y Lógica",
+                        question: "Ordena las instrucciones para enviar un proyecto por correo electrónico:",
+                        context: "Organiza cada acción de forma lógica para evitar errores.",
+                        items: [
+                            { id: "m1", text: "Abrir la plataforma de correo electrónico" },
+                            { id: "m2", text: "Hacer clic en 'Redactar nuevo mensaje'" },
+                            { id: "m3", text: "Escribir el correo del docente y el asunto" },
+                            { id: "m4", text: "Adjuntar el archivo del Proyecto de Grado" },
+                            { id: "m5", text: "Presionar el botón 'Enviar'" }
+                        ],
+                        correctOrder: ["m1", "m2", "m3", "m4", "m5"],
+                        hint: "Si presionas 'Enviar' antes de adjuntar el archivo, el docente recibirá un correo vacío.",
+                        successMsg: "¡Nivel 1 dominado! Comprendes perfectamente cómo estructurar secuencias ordenadas."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Detecta el error",
+                subtitle: "Depuración de algoritmos (Debugging)",
+                icon: "fa-bug",
+                badgeName: "Cazador de Errores",
+                badgeIcon: "fa-magnifying-glass-chart",
+                color: "purple",
+                description: "Analiza algoritmos con fallos ocultos, identifica la instrucción incorrecta y corrige la lógica.",
+                challenges: [
+                    {
+                        type: "choice",
+                        typeLabel: "Detección de Error de Orden",
+                        question: "¿Cuál es el error en este algoritmo para calcular el área de un triángulo?",
+                        context: "Observa con atención las líneas del siguiente pseudocódigo:",
+                        code: "1. INICIO\n2. Leer base\n3. area = (base * altura) / 2\n4. Leer altura\n5. Mostrar area\n6. FIN",
+                        options: [
+                            { id: "op1", text: "La fórmula del área está mal escrita." },
+                            { id: "op2", text: "Se calcula 'area' en la línea 3 antes de leer el valor de 'altura' en la línea 4.", correct: true },
+                            { id: "op3", text: "Falta borrar la variable 'base' al final." }
+                        ],
+                        hint: "Revisa la línea 3: ¿la computadora ya conoce cuánto vale la variable 'altura' en ese momento?",
+                        successMsg: "¡Bien detectado! Una variable debe tener un valor asignado antes de usarse en una operación matemática."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Error de Lógica Cotidiana",
+                        question: "Un estudiante programó un robot para preparar café, pero algo falla. ¿Qué debe corregir?",
+                        context: "Analiza la secuencia programada en el robot:",
+                        code: "1. Encender la cafetera\n2. Servir el café en la taza\n3. Colocar agua y café molido en el filtro\n4. Esperar a que hierva",
+                        options: [
+                            { id: "op1", text: "Intercambiar el paso 2 con los pasos 3 y 4: primero se prepara el café y al final se sirve.", correct: true },
+                            { id: "op2", text: "Eliminar el paso 1 porque no es necesario." },
+                            { id: "op3", text: "Servir el café antes de encender la cafetera." }
+                        ],
+                        hint: "Fíjate en el paso 2: ¿qué servirá el robot si aún no ha puesto agua ni café?",
+                        successMsg: "¡Exacto! En programación, alterar el orden de las instrucciones produce resultados erróneos."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Depuración de Variables",
+                        question: "Queremos intercambiar el contenido de dos vasos: Vaso A (Jugo) y Vaso B (Agua). ¿Cuál es el error?",
+                        context: "Algoritmo propuesto:",
+                        code: "1. Vaso A = Vaso B\n2. Vaso B = Vaso A\n3. Mostrar contenido de Vaso A y Vaso B",
+                        options: [
+                            { id: "op1", text: "No hay ningún error, ambos vasos intercambian su líquido." },
+                            { id: "op2", text: "Al hacer 'Vaso A = Vaso B', se pierde el Jugo original. Se necesita un tercer vaso auxiliar.", correct: true },
+                            { id: "op3", text: "Los vasos no pueden guardar datos." }
+                        ],
+                        hint: "Si vacías agua dentro del vaso que ya tiene jugo sin vaciarlo antes, ¿qué pasa con el jugo?",
+                        successMsg: "¡Brillante! Usar una variable auxiliar (temporal) es una técnica clásica de programación."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "El reto de las condiciones",
+                subtitle: "Toma de decisiones con SI y SI NO",
+                icon: "fa-code-branch",
+                badgeName: "Maestro Condicional",
+                badgeIcon: "fa-road-barrier",
+                color: "sky",
+                description: "Utiliza estructuras de control SI y SI NO para que el programa tome decisiones según los datos.",
+                challenges: [
+                    {
+                        type: "choice",
+                        typeLabel: "Condición SI - SI NO",
+                        question: "Si la variable 'edad = 16', ¿qué mensaje mostrará este algoritmo en pantalla?",
+                        context: "Evalúa la condición lógica paso a paso:",
+                        code: "Leer edad\nSI (edad >= 18) ENTONCES\n    Mostrar 'Es mayor de edad'\nSI NO\n    Mostrar 'Es menor de edad'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Es mayor de edad" },
+                            { id: "op2", text: "Es menor de edad", correct: true },
+                            { id: "op3", text: "Mostrará ambos mensajes al mismo tiempo" }
+                        ],
+                        hint: "Pregúntate: ¿16 es mayor o igual que 18? Como es FALSO, el programa ejecuta el bloque SI NO.",
+                        successMsg: "¡Correcto! Como 16 >= 18 es falso, el flujo entra directamente en la rama SI NO."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Sistema de Calificaciones UEDA",
+                        question: "Un estudiante aprueba si su nota es mayor o igual a 7. ¿Qué condición completa correctamente el código?",
+                        context: "Selecciona la expresión lógica correcta para el espacio [ ??? ]:",
+                        code: "Leer nota\nSI ( [ ??? ] ) ENTONCES\n    Mostrar 'Aprobado'\nSI NO\n    Mostrar 'Supletorio'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "nota < 7" },
+                            { id: "op2", text: "nota >= 7", correct: true },
+                            { id: "op3", text: "nota == 0" }
+                        ],
+                        hint: "Si el estudiante saca exactamente 7, también aprueba. Por eso necesitamos 'mayor o igual' (>=).",
+                        successMsg: "¡Muy bien! El operador '>=' incluye tanto el 7 como cualquier calificación superior."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Control de Acceso",
+                        question: "Evalúa el siguiente algoritmo de seguridad cuando 'claveIngresada = \"UEDA2026\"':",
+                        context: "Determina qué ocurre al ejecutar el bloque condicional:",
+                        code: "claveCorrecta = 'UEDA2026'\nSI (claveIngresada == claveCorrecta) ENTONCES\n    Mostrar 'Acceso concedido al sistema'\nSI NO\n    Mostrar 'Contraseña incorrecta'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Acceso concedido al sistema", correct: true },
+                            { id: "op2", text: "Contraseña incorrecta" },
+                            { id: "op3", text: "El programa se detiene con error" }
+                        ],
+                        hint: "Compara el texto de 'claveIngresada' con 'claveCorrecta'. ¿Son exactamente iguales?",
+                        successMsg: "¡Excelente! El operador '==' verifica igualdad exacta y ejecuta la rama verdadera."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Desafío de decisiones",
+                subtitle: "Múltiples alternativas y condiciones anidadas",
+                icon: "fa-sitemap",
+                badgeName: "Estratega Lógico",
+                badgeIcon: "fa-diagram-project",
+                color: "emerald",
+                description: "Resuelve problemas con más de dos caminos posibles combinando condiciones encadenadas.",
+                challenges: [
+                    {
+                        type: "choice",
+                        typeLabel: "Clasificación Numérica",
+                        question: "Si ingresamos 'numero = 0', ¿qué resultado imprime este algoritmo?",
+                        context: "Analiza las tres alternativas posibles:",
+                        code: "Leer numero\nSI (numero > 0) ENTONCES\n    Mostrar 'Positivo'\nSI NO\n    SI (numero < 0) ENTONCES\n        Mostrar 'Negativo'\n    SI NO\n        Mostrar 'Es Cero'\n    FIN SI\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Positivo" },
+                            { id: "op2", text: "Negativo" },
+                            { id: "op3", text: "Es Cero", correct: true }
+                        ],
+                        hint: "¿0 es mayor que 0? No. ¿0 es menor que 0? Tampoco. Entonces llega hasta el último SI NO.",
+                        successMsg: "¡Perfecto! Cuando un número no es ni positivo ni negativo, la única alternativa lógica es cero."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Semáforo Inteligente",
+                        question: "Un semáforo automatizado recibe 'color = \"AMARILLO\"'. ¿Qué acción ejecutará?",
+                        context: "Lee cada condición en orden descendente:",
+                        code: "SI (color == 'VERDE') ENTONCES\n    Acción = 'Avanzar'\nSI NO SI (color == 'AMARILLO') ENTONCES\n    Acción = 'Reducir velocidad'\nSI NO\n    Acción = 'Detenerse'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Avanzar" },
+                            { id: "op2", text: "Reducir velocidad", correct: true },
+                            { id: "op3", text: "Detenerse" }
+                        ],
+                        hint: "La primera condición es falsa, así que evalúa el 'SI NO SI' de la tercera línea.",
+                        successMsg: "¡Excelente! Las estructuras 'SI NO SI' permiten evaluar múltiples opciones de manera limpia."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Operadores Lógicos (Y / O)",
+                        question: "Para entrar al laboratorio se requiere tener carnet Y permiso del docente. Si 'carnet = VERDADERO' y 'permiso = FALSO', ¿qué sucede?",
+                        context: "Recuerda cómo funciona el operador lógico Y (AND):",
+                        code: "SI (carnet == VERDADERO  Y  permiso == VERDADERO) ENTONCES\n    Mostrar 'Puede ingresar'\nSI NO\n    Mostrar 'Ingreso denegado'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Puede ingresar" },
+                            { id: "op2", text: "Ingreso denegado", correct: true },
+                            { id: "op3", text: "Pregunta nuevamente por el carnet" }
+                        ],
+                        hint: "Con el operador 'Y', AMBAS condiciones deben ser verdaderas al mismo tiempo para entrar.",
+                        successMsg: "¡Dominado! El operador 'Y' exige que todas las condiciones se cumplan simultáneamente."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Maestro de la lógica",
+                subtitle: "Retos integradores de razonamiento",
+                icon: "fa-crown",
+                badgeName: "Maestro LogicQuest UEDA",
+                badgeIcon: "fa-trophy",
+                color: "amber",
+                description: "Combina secuencias, cálculos y decisiones complejas para resolver problemas reales.",
+                challenges: [
+                    {
+                        type: "order",
+                        typeLabel: "Algoritmo Completo de Descuento",
+                        question: "Ordena este algoritmo completo que aplica un descuento si la compra supera $50:",
+                        context: "Combina lectura de datos, decisión condicional y salida final.",
+                        items: [
+                            { id: "f1", text: "1. INICIO y Leer totalCompra" },
+                            { id: "f2", text: "2. SI (totalCompra > 50) ENTONCES" },
+                            { id: "f3", text: "3.     totalPagar = totalCompra - 10" },
+                            { id: "f4", text: "4. SI NO  totalPagar = totalCompra  FIN SI" },
+                            { id: "f5", text: "5. Mostrar totalPagar y FIN" }
+                        ],
+                        correctOrder: ["f1", "f2", "f3", "f4", "f5"],
+                        hint: "Primero se lee la compra, luego se evalúa el SI con su descuento, después el SI NO, y al final se muestra el resultado.",
+                        successMsg: "¡Magistral! Has ensamblado un algoritmo comercial completo con lectura, decisión y salida."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Razonamiento Algorítmico",
+                        question: "Analiza paso a paso qué valor final tendrá la variable 'puntos' al terminar este algoritmo:",
+                        context: "Sigue el rastro de la variable 'puntos':",
+                        code: "puntos = 10\npuntos = puntos + 5\nSI (puntos > 12) ENTONCES\n    puntos = puntos * 2\nSI NO\n    puntos = puntos - 3\nFIN SI\nMostrar puntos",
+                        options: [
+                            { id: "op1", text: "15" },
+                            { id: "op2", text: "30", correct: true },
+                            { id: "op3", text: "12" }
+                        ],
+                        hint: "Empieza en 10, luego suma 5 (llega a 15). Como 15 es mayor que 12, se multiplica por 2.",
+                        successMsg: "¡Cálculo impecable! Realizar pruebas de escritorio paso a paso es clave en el desarrollo de software."
+                    },
+                    {
+                        type: "choice",
+                        typeLabel: "Desafío Final de Bachillerato Técnico",
+                        question: "Un cajero automático solo entrega dinero si el monto es múltiplo de 10 Y hay saldo suficiente. Si 'saldo = 100' y 'retiro = 45', ¿qué pasa?",
+                        context: "Evalúa el algoritmo final de LogicQuest UEDA:",
+                        code: "SI (retiro <= saldo  Y  retiro % 10 == 0) ENTONCES\n    saldo = saldo - retiro\n    Mostrar 'Retiro exitoso'\nSI NO\n    Mostrar 'Monto inválido o saldo insuficiente'\nFIN SI",
+                        options: [
+                            { id: "op1", text: "Retiro exitoso, nuevo saldo 55" },
+                            { id: "op2", text: "Monto inválido o saldo insuficiente", correct: true },
+                            { id: "op3", text: "Entrega 40 y guarda 5" }
+                        ],
+                        hint: "45 es menor que 100 (hay saldo), PERO 45 no es múltiplo de 10 (el residuo de 45 / 10 es 5).",
+                        successMsg: "¡FELICIDADES! Has superado el reto supremo de LogicQuest UEDA con razonamiento lógico de nivel profesional."
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ESTADO GLOBAL DEL JUEGO (Persistido en localStorage)
+         */
+        let gameState = {
+            score: 0,
+            completedChallenges: {}, // Ej: { "1-0": true, "1-1": true }
+            completedLevels: [],     // Ej: [1, 2]
+            soundEnabled: true
+        };
+
+        // Variables de sesión activa
+        let currentLevelIndex = 0;
+        let currentChallengeIndex = 0;
+        let currentOrderItems = [];
+        let selectedOptionId = null;
+        let challengeAnsweredCorrectly = false;
+        let usedHintInCurrent = false;
+
+        /**
+         * SINTETIZADOR DE SONIDO CON TONE.JS (Sin URLs externas)
+         */
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.12);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("E3", "16n", now);
+                    synth.triggerAttackRelease("C3", "8n", now + 0.12);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {
+                // Ignorar errores de audio en navegadores restrictivos
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            saveState();
+            updateSoundIcon();
+            if (gameState.soundEnabled) playSound('click');
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('sound-icon');
+            if (gameState.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyan-400';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+        }
+
+        /**
+         * GUARDADO Y CARGA EN LOCALSTORAGE
+         */
+        function saveState() {
+            try {
+                localStorage.setItem('logicquest_ueda_state_v1', JSON.stringify(gameState));
+            } catch (e) {
+                console.warn('No se pudo guardar localmente:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('logicquest_ueda_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState = { ...gameState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('No se pudo cargar el estado previo:', e);
+            }
+        }
+
+        /**
+         * NAVEGACIÓN ENTRE PANTALLAS
+         */
+        function showScreen(screenName) {
+            playSound('click');
+            const screens = ['welcome', 'levels', 'game', 'level-complete', 'final'];
+            screens.forEach(s => {
+                const el = document.getElementById(`screen-${s}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(`screen-${screenName}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            updateHUD();
+            if (screenName === 'welcome') renderWelcomePanel();
+            if (screenName === 'levels') renderLevelsMap();
+        }
+
+        /**
+         * ACTUALIZACIÓN DEL HUD SUPERIOR Y PANEL PRINCIPAL
+         */
+        function updateHUD() {
+            const totalChallenges = GAME_LEVELS.reduce((acc, lvl) => acc + lvl.challenges.length, 0);
+            const completedCount = Object.keys(gameState.completedChallenges).length;
+            const percentage = Math.round((completedCount / totalChallenges) * 100);
+
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('hud-completed').textContent = `${completedCount}/${totalChallenges}`;
+            document.getElementById('global-progress-bar').style.width = `${percentage}%`;
+        }
+
+        function renderWelcomePanel() {
+            const totalChallenges = GAME_LEVELS.reduce((acc, lvl) => acc + lvl.challenges.length, 0);
+            const completedCount = Object.keys(gameState.completedChallenges).length;
+            const percentage = Math.round((completedCount / totalChallenges) * 100);
+
+            document.getElementById('welcome-score').textContent = gameState.score;
+            document.getElementById('welcome-levels').textContent = `${gameState.completedLevels.length}/5`;
+            document.getElementById('welcome-percent').textContent = `${percentage}%`;
+
+            // Rango según progreso
+            const rankBadge = document.getElementById('rank-badge');
+            const doneLvls = gameState.completedLevels.length;
+            if (doneLvls === 0) rankBadge.textContent = "Aprendiz";
+            else if (doneLvls <= 2) rankBadge.textContent = "Programador Jr.";
+            else if (doneLvls <= 4) rankBadge.textContent = "Analista Lógico";
+            else rankBadge.textContent = "Maestro UEDA";
+
+            // Renderizar vitrina de 5 insignias
+            const badgesGrid = document.getElementById('badges-grid');
+            badgesGrid.innerHTML = '';
+            GAME_LEVELS.forEach(lvl => {
+                const unlocked = gameState.completedLevels.includes(lvl.id);
+                const div = document.createElement('div');
+                div.title = unlocked ? `Desbloqueada: ${lvl.badgeName}` : `Bloqueada: Completa el Nivel ${lvl.id}`;
+                div.className = unlocked
+                    ? 'aspect-square rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/30 border border-cyan-400 flex flex-col items-center justify-center text-cyan-300 shadow-md transition transform hover:scale-105'
+                    : 'aspect-square rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col items-center justify-center text-slate-600';
+                div.innerHTML = `
+                    <i class="fa-solid ${lvl.badgeIcon} text-lg sm:text-xl"></i>
+                    <span class="text-[10px] font-bold mt-1">N${lvl.id}</span>
+                `;
+                badgesGrid.appendChild(div);
+            });
+        }
+
+        /**
+         * INICIAR EL JUEGO (Ir al primer nivel disponible o al mapa)
+         */
+        function startGame() {
+            // Buscar el primer nivel no completado
+            const nextUncompleted = GAME_LEVELS.findIndex(l => !gameState.completedLevels.includes(l.id));
+            if (nextUncompleted !== -1) {
+                openLevel(nextUncompleted);
+            } else {
+                showScreen('levels');
+            }
+        }
+
+        /**
+         * RENDERIZAR MAPA DE LOS 5 NIVELES
+         */
+        function renderLevelsMap() {
+            const container = document.getElementById('levels-container');
+            container.innerHTML = '';
+
+            GAME_LEVELS.forEach((lvl, idx) => {
+                const isCompleted = gameState.completedLevels.includes(lvl.id);
+                // El nivel 1 siempre está desbloqueado; los demás requieren haber completado el anterior
+                const isUnlocked = idx === 0 || gameState.completedLevels.includes(GAME_LEVELS[idx - 1].id);
+
+                // Contar retos completados en este nivel
+                let doneInLevel = 0;
+                lvl.challenges.forEach((_, cIdx) => {
+                    if (gameState.completedChallenges[`${lvl.id}-${cIdx}`]) doneInLevel++;
+                });
+
+                const card = document.createElement('div');
+                card.className = isUnlocked
+                    ? `bg-slate-900/90 border ${isCompleted ? 'border-emerald-500/50' : 'border-cyan-500/40'} rounded-3xl p-6 flex flex-col justify-between shadow-xl hover:border-cyan-400 transition transform hover:-translate-y-1 cursor-pointer`
+                    : `bg-slate-950/70 border border-slate-800/80 rounded-3xl p-6 flex flex-col justify-between opacity-65 cursor-not-allowed`;
+
+                if (isUnlocked) {
+                    card.onclick = () => openLevel(idx);
+                }
+
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider ${
+                                isCompleted 
+                                    ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' 
+                                    : isUnlocked 
+                                        ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40' 
+                                        : 'bg-slate-900 text-slate-500 border border-slate-800'
+                            }">
+                                Nivel ${lvl.id}
+                            </span>
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center ${
+                                isCompleted ? 'bg-emerald-500/20 text-emerald-400' : isUnlocked ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-900 text-slate-600'
+                            }">
+                                <i class="fa-solid ${isCompleted ? 'fa-circle-check' : isUnlocked ? lvl.icon : 'fa-lock'} text-lg"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-extrabold text-white">${lvl.title}</h3>
+                            <p class="text-xs text-cyan-400 font-semibold mt-0.5">${lvl.subtitle}</p>
+                            <p class="text-sm text-slate-400 mt-2 leading-relaxed">${lvl.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-5 mt-5 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs font-mono text-slate-400">
+                            Retos: <strong class="text-white">${doneInLevel}/${lvl.challenges.length}</strong>
+                        </span>
+                        <span class="text-xs font-bold flex items-center gap-1.5 ${
+                            isCompleted ? 'text-emerald-400' : isUnlocked ? 'text-cyan-300' : 'text-slate-500'
+                        }">
+                            ${isCompleted ? 'Completado • Repasar' : isUnlocked ? 'Jugar Nivel <i class="fa-solid fa-arrow-right"></i>' : 'Bloqueado'}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * ABRIR UN NIVEL Y CARGAR SU PRIMER RETO PENDIENTE
+         */
+        function openLevel(levelIdx) {
+            currentLevelIndex = levelIdx;
+            const level = GAME_LEVELS[levelIdx];
+
+            // Buscar el primer reto sin completar dentro del nivel, o iniciar en 0 si ya completó todos
+            let startChallenge = 0;
+            for (let i = 0; i < level.challenges.length; i++) {
+                if (!gameState.completedChallenges[`${level.id}-${i}`]) {
+                    startChallenge = i;
+                    break;
+                }
+            }
+            currentChallengeIndex = startChallenge;
+            showScreen('game');
+            renderChallenge();
+        }
+
+        /**
+         * RENDERIZAR EL DESAFÍO ACTUAL
+         */
+        function renderChallenge() {
+            const level = GAME_LEVELS[currentLevelIndex];
+            const challenge = level.challenges[currentChallengeIndex];
+            const challengeKey = `${level.id}-${currentChallengeIndex}`;
+            const alreadyDone = !!gameState.completedChallenges[challengeKey];
+
+            // Resetear estados de interfaz
+            selectedOptionId = null;
+            challengeAnsweredCorrectly = alreadyDone;
+            usedHintInCurrent = false;
+
+            document.getElementById('game-level-tag').textContent = `NIVEL ${level.id} DE 5`;
+            document.getElementById('game-level-title').textContent = level.title;
+            document.getElementById('challenge-type-label').textContent = challenge.typeLabel;
+            document.getElementById('challenge-question').textContent = challenge.question;
+            document.getElementById('challenge-context').textContent = challenge.context;
+
+            // Puntos indicadores de progreso dentro del nivel
+            const dotsContainer = document.getElementById('challenge-dots');
+            dotsContainer.innerHTML = '';
+            level.challenges.forEach((_, idx) => {
+                const isDone = !!gameState.completedChallenges[`${level.id}-${idx}`];
+                const isCurrent = idx === currentChallengeIndex;
+                const dot = document.createElement('span');
+                dot.className = `h-2.5 rounded-full transition-all ${
+                    isCurrent ? 'w-7 bg-cyan-400' : isDone ? 'w-2.5 bg-emerald-400' : 'w-2.5 bg-slate-700'
+                }`;
+                dotsContainer.appendChild(dot);
+            });
+
+            // Mostrar u ocultar bloque de pseudocódigo
+            const codeBox = document.getElementById('challenge-code-box');
+            if (challenge.code) {
+                codeBox.classList.remove('hidden');
+                codeBox.innerHTML = `<pre class="leading-relaxed whitespace-pre-wrap">${escapeHTML(challenge.code)}</pre>`;
+            } else {
+                codeBox.classList.add('hidden');
+            }
+
+            // Ocultar pista y feedback previo
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('feedback-box').classList.add('hidden');
+
+            // Configurar botones
+            const btnCheck = document.getElementById('btn-check');
+            const btnNext = document.getElementById('btn-next');
+            const btnRetry = document.getElementById('btn-retry');
+
+            btnRetry.classList.add('hidden');
+            if (alreadyDone) {
+                btnCheck.classList.add('hidden');
+                btnNext.classList.remove('hidden');
+                showFeedback(true, "¡Reto ya superado!", challenge.successMsg);
+            } else {
+                btnCheck.classList.remove('hidden');
+                btnNext.classList.add('hidden');
+            }
+
+            // Renderizar zona interactiva según tipo de reto
+            const interactiveArea = document.getElementById('interactive-area');
+            interactiveArea.innerHTML = '';
+
+            if (challenge.type === 'order') {
+                // Mezclar los elementos inicialmente para que el estudiante los ordene
+                currentOrderItems = shuffleArray([...challenge.items]);
+                // Asegurar que no queden ya ordenados por azar
+                if (isOrderCorrect(currentOrderItems, challenge.correctOrder) && currentOrderItems.length > 1) {
+                    [currentOrderItems[0], currentOrderItems[1]] = [currentOrderItems[1], currentOrderItems[0]];
+                }
+                if (alreadyDone) {
+                    // Si ya lo completó, mostrar en el orden correcto
+                    currentOrderItems = challenge.correctOrder.map(id => challenge.items.find(it => it.id === id));
+                }
+                renderSortableList();
+            } else if (challenge.type === 'choice') {
+                renderMultipleChoice(challenge);
+            }
+        }
+
+        /**
+         * RENDERIZAR LISTA ORDENABLE (SOPORTA DRAG & DROP Y BOTONES SUBIR/BAJAR PARA MÓVIL)
+         */
+        function renderSortableList() {
+            const interactiveArea = document.getElementById('interactive-area');
+            interactiveArea.innerHTML = '';
+
+            currentOrderItems.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'sortable-item bg-slate-950/90 border border-slate-700/90 hover:border-cyan-400/70 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-grab active:cursor-grabbing';
+                row.draggable = !challengeAnsweredCorrectly;
+                row.dataset.index = index;
+
+                // Eventos Drag & Drop de escritorio
+                row.addEventListener('dragstart', handleDragStart);
+                row.addEventListener('dragover', handleDragOver);
+                row.addEventListener('drop', handleDrop);
+                row.addEventListener('dragend', handleDragEnd);
+
+                // Limpiar prefijo numérico visible para no regalar el orden exacto
+                const cleanText = item.text.replace(/^\d+\.\s*/, '');
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </span>
+                        <span class="text-sm sm:text-base font-medium text-slate-100">${escapeHTML(cleanText)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="moveItem(${index}, -1)" ${index === 0 || challengeAnsweredCorrectly ? 'disabled' : ''} class="p-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-300 disabled:opacity-30 transition" title="Subir instrucción">
+                            <i class="fa-solid fa-chevron-up text-xs"></i>
+                        </button>
+                        <button type="button" onclick="moveItem(${index}, 1)" ${index === currentOrderItems.length - 1 || challengeAnsweredCorrectly ? 'disabled' : ''} class="p-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-300 disabled:opacity-30 transition" title="Bajar instrucción">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                interactiveArea.appendChild(row);
+            });
+        }
+
+        let draggedIndex = null;
+        function handleDragStart(e) {
+            draggedIndex = Number(this.dataset.index);
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+        function handleDrop(e) {
+            e.preventDefault();
+            const targetIndex = Number(this.dataset.index);
+            if (draggedIndex !== null && draggedIndex !== targetIndex) {
+                const moved = currentOrderItems.splice(draggedIndex, 1)[0];
+                currentOrderItems.splice(targetIndex, 0, moved);
+                playSound('click');
+                renderSortableList();
+            }
+        }
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedIndex = null;
+        }
+
+        function moveItem(index, direction) {
+            if (challengeAnsweredCorrectly) return;
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= currentOrderItems.length) return;
+            const temp = currentOrderItems[index];
+            currentOrderItems[index] = currentOrderItems[newIndex];
+            currentOrderItems[newIndex] = temp;
+            playSound('click');
+            renderSortableList();
+        }
+
+        /**
+         * RENDERIZAR OPCIONES MÚLTIPLES
+         */
+        function renderMultipleChoice(challenge) {
+            const interactiveArea = document.getElementById('interactive-area');
+            interactiveArea.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            challenge.options.forEach((opt, idx) => {
+                const isSelected = selectedOptionId === opt.id || (challengeAnsweredCorrectly && opt.correct);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = challengeAnsweredCorrectly;
+                btn.onclick = () => selectOption(opt.id);
+
+                btn.className = `w-full text-left p-4 rounded-2xl border transition flex items-center gap-3.5 ${
+                    isSelected
+                        ? 'bg-cyan-950/60 border-cyan-400 text-white shadow-md'
+                        : 'bg-slate-950/90 border-slate-800 hover:border-slate-600 text-slate-200'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl font-mono font-bold text-sm flex items-center justify-center shrink-0 ${
+                        isSelected ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+                    }">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium">${escapeHTML(opt.text)}</span>
+                `;
+                interactiveArea.appendChild(btn);
+            });
+        }
+
+        function selectOption(optionId) {
+            if (challengeAnsweredCorrectly) return;
+            selectedOptionId = optionId;
+            playSound('click');
+            const challenge = GAME_LEVELS[currentLevelIndex].challenges[currentChallengeIndex];
+            renderMultipleChoice(challenge);
+        }
+
+        /**
+         * MOSTRAR PISTA
+         */
+        function showHint() {
+            const challenge = GAME_LEVELS[currentLevelIndex].challenges[currentChallengeIndex];
+            const hintBox = document.getElementById('hint-box');
+            document.getElementById('hint-text').textContent = challenge.hint;
+            hintBox.classList.remove('hidden');
+            usedHintInCurrent = true;
+            playSound('click');
+        }
+
+        /**
+         * COMPROBAR RESPUESTA DEL ESTUDIANTE
+         */
+        function checkAnswer() {
+            const level = GAME_LEVELS[currentLevelIndex];
+            const challenge = level.challenges[currentChallengeIndex];
+            const card = document.getElementById('challenge-card');
+
+            let isCorrect = false;
+
+            if (challenge.type === 'order') {
+                isCorrect = isOrderCorrect(currentOrderItems, challenge.correctOrder);
+            } else if (challenge.type === 'choice') {
+                if (!selectedOptionId) {
+                    showFeedback(false, "Selecciona una alternativa", "Por favor elige una de las opciones antes de comprobar tu respuesta.");
+                    playSound('error');
+                    return;
+                }
+                const chosen = challenge.options.find(o => o.id === selectedOptionId);
+                isCorrect = !!(chosen && chosen.correct);
+            }
+
+            if (isCorrect) {
+                playSound('success');
+                challengeAnsweredCorrectly = true;
+
+                // Otorgar puntos si no estaba completado previamente
+                const key = `${level.id}-${currentChallengeIndex}`;
+                if (!gameState.completedChallenges[key]) {
+                    gameState.completedChallenges[key] = true;
+                    const earned = usedHintInCurrent ? 80 : 100;
+                    gameState.score += earned;
+                }
+
+                // Verificar si completó todos los retos de este nivel
+                const allLevelDone = level.challenges.every((_, i) => !!gameState.completedChallenges[`${level.id}-${i}`]);
+                if (allLevelDone && !gameState.completedLevels.includes(level.id)) {
+                    gameState.completedLevels.push(level.id);
+                }
+
+                saveState();
+                updateHUD();
+
+                if (challenge.type === 'order') renderSortableList();
+                if (challenge.type === 'choice') renderMultipleChoice(challenge);
+
+                showFeedback(true, "¡Respuesta Correcta! +" + (usedHintInCurrent ? "80" : "100") + " pts", challenge.successMsg);
+                document.getElementById('btn-check').classList.add('hidden');
+                document.getElementById('btn-retry').classList.add('hidden');
+                document.getElementById('btn-next').classList.remove('hidden');
+
+            } else {
+                playSound('error');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth; // Reiniciar animación
+                card.classList.add('animate-shake');
+
+                showFeedback(
+                    false,
+                    "¡Casi lo tienes! Revisa tu lógica",
+                    "La respuesta aún no es correcta. Analiza el orden o las condiciones y vuelve a intentarlo. Puedes usar el botón 'Ver Pista' si lo necesitas."
+                );
+                document.getElementById('btn-check').classList.add('hidden');
+                document.getElementById('btn-retry').classList.remove('hidden');
+            }
+        }
+
+        function retryChallenge() {
+            playSound('click');
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('btn-retry').classList.add('hidden');
+            document.getElementById('btn-check').classList.remove('hidden');
+        }
+
+        function showFeedback(isSuccess, title, message) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-message');
+
+            box.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-200', 'bg-rose-950/60', 'border-rose-500/50', 'text-rose-200');
+            box.classList.add('border');
+
+            if (isSuccess) {
+                box.classList.add('bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-2xl text-emerald-400 mt-0.5';
+                titleEl.className = 'font-extrabold text-base text-emerald-300';
+            } else {
+                box.classList.add('bg-rose-950/60', 'border-rose-500/50', 'text-rose-200');
+                icon.className = 'fa-solid fa-circle-xmark text-2xl text-rose-400 mt-0.5';
+                titleEl.className = 'font-extrabold text-base text-rose-300';
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+        }
+
+        /**
+         * AVANZAR AL SIGUIENTE RETO O PANTALLA DE NIVEL SUPERADO
+         */
+        function nextChallenge() {
+            const level = GAME_LEVELS[currentLevelIndex];
+            if (currentChallengeIndex < level.challenges.length - 1) {
+                currentChallengeIndex++;
+                playSound('click');
+                renderChallenge();
+            } else {
+                // Nivel terminado
+                playSound('levelup');
+                if (gameState.completedLevels.length === GAME_LEVELS.length) {
+                    showFinalScreen();
+                } else {
+                    showLevelCompleteScreen(level);
+                }
+            }
+        }
+
+        function showLevelCompleteScreen(level) {
+            document.getElementById('level-complete-icon').className = `fa-solid ${level.badgeIcon}`;
+            document.getElementById('level-complete-title').textContent = `¡Nivel ${level.id}: ${level.title} Superado!`;
+            document.getElementById('level-complete-badge-name').textContent = level.badgeName;
+
+            const btnNextLvl = document.getElementById('btn-continue-next-level');
+            if (currentLevelIndex < GAME_LEVELS.length - 1) {
+                btnNextLvl.classList.remove('hidden');
+            } else {
+                btnNextLvl.classList.add('hidden');
+            }
+            showScreen('level-complete');
+        }
+
+        function continueToNextLevel() {
+            if (currentLevelIndex < GAME_LEVELS.length - 1) {
+                openLevel(currentLevelIndex + 1);
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById('final-score').textContent = gameState.score;
+            const list = document.getElementById('final-badges-list');
+            list.innerHTML = '';
+            GAME_LEVELS.forEach(lvl => {
+                const span = document.createElement('span');
+                span.className = 'px-3 py-1.5 rounded-xl bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-1.5';
+                span.innerHTML = `<i class="fa-solid ${lvl.badgeIcon}"></i> ${lvl.badgeName}`;
+                list.appendChild(span);
+            });
+            showScreen('final');
+        }
+
+        /**
+         * REINICIO DEL JUEGO
+         */
+        function openResetModal() {
+            playSound('click');
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetGame() {
+            gameState = {
+                score: 0,
+                completedChallenges: {},
+                completedLevels: [],
+                soundEnabled: gameState.soundEnabled
+            };
+            saveState();
+            closeResetModal();
+            showScreen('welcome');
+        }
+
+        /**
+         * UTILIDADES AUXILIARES
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function isOrderCorrect(items, correctOrderIds) {
+            if (items.length !== correctOrderIds.length) return false;
+            return items.every((item, idx) => item.id === correctOrderIds[idx]);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            loadState();
+            updateSoundIcon();
+            updateHUD();
+            renderWelcomePanel();
+        };
+    </script>
+</body>
+</html>
